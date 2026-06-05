@@ -1,22 +1,27 @@
 from aiogram import Bot, Dispatcher
-from aiogram.types import Message
-from aiogram.filters import Command
 import asyncio
+from handlers import router
+from database import Database
+from os import getenv
+from dotenv import load_dotenv
 
 
-BOT_TOKEN = '8794752931:AAETSHHtEgGWC3OV4mB8Mfli6STyGipnu3A'
+load_dotenv()
+TOKEN = getenv("BOT_TOKEN")
 
-bot = Bot(token=BOT_TOKEN)
+bot = Bot(token=TOKEN)
 dp = Dispatcher()
+db = Database()
 
-
-@dp.message(Command('start'))
-async def handle_start(message: Message):
-    await message.answer('Привет! Я Trading Journal Bot')
+dp.include_router(router)
 
 
 async def main():
-    await dp.start_polling(bot)
+    try:
+        print('Start...')
+        await dp.start_polling(bot)
+    finally:
+        db.close()
 
 
 if __name__ == '__main__':
